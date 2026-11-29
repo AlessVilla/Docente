@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de calificaciones - IA para Ejecutivos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Encabezado -->
+  <header class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <span class="inline-block text-xs font-semibold tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-2">
+          Portal académico de resultados
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">IA para Ejecutivos</h1>
+      </div>
+      <p class="text-sm text-slate-400">Consulta individual de calificaciones y retroalimentación</p>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- Buscador por cédula -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 card-shadow max-w-2xl mx-auto">
+      <h2 class="text-lg font-semibold text-slate-900 mb-1">Consulta tus calificaciones</h2>
+      <p class="text-sm text-slate-500 mb-5">Ingresa tu número de documento de identidad sin puntos ni espacios para visualizar el detalle de tus entregables.</p>
+
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="cedulaInput"
+            inputmode="numeric"
+            placeholder="Ej. 1140879060"
+            autocomplete="off"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold px-7 py-3 text-base transition shadow-sm cursor-pointer"
+        >
+          Consultar
+        </button>
+      </form>
+
+      <!-- Mensaje de error -->
+      <div id="errorMessage" class="hidden mt-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+        No se encontraron registros asociados a ese número de cédula. Verifica los dígitos e intenta nuevamente.
+      </div>
+    </section>
+
+    <!-- Contenedor de resultados -->
+    <section id="resultContainer" class="hidden mt-8 space-y-6 animate-fade-in">
+
+      <!-- Tarjeta resumen del estudiante y nota final -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 card-shadow">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200" id="resCedula"></span>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">Módulo: IA para Ejecutivos</span>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900" id="resNombre"></h2>
+            <p class="text-sm text-slate-600"><span class="font-medium text-slate-800">Proyecto:</span> <span id="resProyecto"></span></p>
+
+            <!-- Integrantes del grupo -->
+            <div id="resGrupoWrapper" class="pt-1">
+              <p class="text-sm text-slate-600">
+                <span class="font-medium text-slate-800">Equipo de trabajo:</span>
+                <span id="resGrupo"></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Cajas de notas -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 text-center">
+              <p class="text-xs text-slate-500 mb-1">Entregable 1</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-800" id="resNotaE1"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 text-center">
+              <p class="text-xs text-slate-500 mb-1">Entregable 2</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-800" id="resNotaE2"></p>
+            </div>
+            <div class="rounded-xl bg-indigo-600 text-white p-3.5 sm:p-4 text-center shadow-sm">
+              <p class="text-xs text-indigo-100 mb-1">Nota final módulo</p>
+              <p class="text-xl sm:text-2xl font-bold" id="resNotaFinalModulo"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="capNotice" class="hidden mt-4 rounded-xl bg-amber-50 border border-amber-200/80 px-4 py-2.5 text-xs text-amber-800">
+          Nota ajustada al tope máximo de 5.0 según las reglas de calificación del módulo (el excedente de bonificación no se traslada al otro entregable).
+        </div>
+      </div>
+
+      <!-- Detalle Entregable 1 -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 card-shadow space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Detalle del entregable 1</h3>
+            <p class="text-sm text-slate-500">Diagnóstico de negocio y artefacto funcional</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500">Calificación aplicada:</span>
+            <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" id="badgeNotaE1"></span>
+          </div>
+        </div>
+
+        <!-- Aviso si no entregó E1 -->
+        <div id="e1MissingBox" class="hidden rounded-xl bg-rose-50/90 border border-rose-200 p-5 text-sm font-medium text-rose-700">
+          No ha entregado la asignación
+        </div>
+
+        <!-- Contenido cuando sí entregó E1 -->
+        <div id="e1ContentBox" class="space-y-6">
+          <!-- Desglose rúbrica y bonos E1 -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Pertinencia (30%)</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e1Crit1"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Rigor técnico (45%)</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e1Crit2"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Gobernanza (25%)</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e1Crit3"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Puntos finales</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e1Puntos"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Bono / descuento</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e1BonoGrupal"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Bono participación</p>
+              <p class="text-base font-bold text-indigo-700 mt-0.5" id="e1BonoInd"></p>
+            </div>
+          </div>
+
+          <!-- Comentarios E1 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-5">
+              <h4 class="text-sm font-semibold text-slate-900 mb-2">Comentario del documento diagnóstico</h4>
+              <p class="text-sm text-slate-600 leading-relaxed" id="e1ComDoc"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-5">
+              <h4 class="text-sm font-semibold text-slate-900 mb-2">Comentario de la herramienta / artefacto</h4>
+              <p class="text-sm text-slate-600 leading-relaxed" id="e1ComArt"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalle Entregable 2 -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 card-shadow space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Detalle del entregable 2</h3>
+            <p class="text-sm text-slate-500">Sustentación ejecutiva y analítica aplicada</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500">Calificación aplicada:</span>
+            <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" id="badgeNotaE2"></span>
+          </div>
+        </div>
+
+        <!-- Aviso si no entregó E2 -->
+        <div id="e2MissingBox" class="hidden rounded-xl bg-rose-50/90 border border-rose-200 p-5 text-sm font-medium text-rose-700">
+          No ha entregado la asignación
+        </div>
+
+        <!-- Contenido cuando sí entregó E2 -->
+        <div id="e2ContentBox" class="space-y-6">
+          <!-- Desglose notas E2 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Nota sustentación E2</p>
+              <p class="text-base font-bold text-slate-800 mt-0.5" id="e2NotaBase"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Bono participación individual</p>
+              <p class="text-base font-bold text-indigo-700 mt-0.5" id="e2BonoInd"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
+              <p class="text-xs text-slate-500">Nota definitiva E2 (tope 5.0)</p>
+              <p class="text-base font-bold text-slate-900 mt-0.5" id="e2NotaDef"></p>
+            </div>
+          </div>
+
+          <!-- Retroalimentación ejecutiva E2 -->
+          <div class="rounded-xl bg-slate-50/80 border border-slate-200/80 p-5">
+            <h4 class="text-sm font-semibold text-slate-900 mb-2">Retroalimentación ejecutiva</h4>
+            <p class="text-sm text-slate-600 leading-relaxed" id="e2Retro"></p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-400">
+      Módulo IA para Ejecutivos • Sistema de consulta de calificaciones
+    </div>
+  </footer>
+
+  <script>
+    const proyectosE1 = {
+      fopep: {
+        proyecto: "Cuadro de Mando Interactivo de Gestión de Pensiones y Nómina (FOPEP Atlántico)",
+        integrantes: ["OROZCO ZARATE TEOBALDO", "OLIVERO TOVAR BELKIS", "TRUJILLO MARTINEZ WILLINGTON SANTIAGO"],
+        crit1: 95,
+        crit2: 85,
+        crit3: 75,
+        puntosFinales: 85.5,
+        bonoGrupal: 0.5,
+        notaBaseE1: 4.775,
+        comDoc: "Excelente aterrizaje a un proceso real y crítico del sector pensional en el Atlántico, cuantificando con rigor el volumen de nómina ($3.978M COP), deducciones y tiempos operativos (15-20 horas semanales). Como oportunidad de mejora, falta detallar el protocolo de anonimización aplicado a los datos sensibles (cédulas y nombres) y aterrizar conclusiones ejecutivas más específicas sobre los hallazgos encontrados.",
+        comArt: "Gran despliegue público en GitHub Pages con una arquitectura funcional que resuelve los silos de información mediante filtros dinámicos (fondo, banco, municipio, tipo de pensión), buscador y exportación a CSV. Para llevarlo a nivel directivo superior, se recomienda incorporar alertas visuales automáticas para valores atípicos o cupos negativos, además de un módulo simulador de escenarios presupuestales."
+      },
+      asesoriasTP: {
+        proyecto: "Automatización Inteligente del Ciclo de Agendamiento, Seguimiento y Gestión Financiera en Asesorías TP",
+        integrantes: ["JUAN GILBERTO MACHACON VILLARREAL", "JOSIMAR ENRIQUE MACHACON CANTILLO"],
+        crit1: 100,
+        crit2: 85,
+        crit3: 80,
+        puntosFinales: 88.25,
+        bonoGrupal: 0.5,
+        notaBaseE1: 4.9125,
+        comDoc: "Sobresaliente diagnóstico forense sobre una base real de 340 registros (282 sesiones), cuantificando con precisión quirúrgica las fallas de integridad (93,6% sin correo, reutilización de campos), picos estacionales y valoración económica ($12,5M COP/año de ineficiencia vs. ROI proyectado). Como mejora, falta detallar explícitamente protocolos de anonimización de datos personales de clientes.",
+        comArt: "Cuaderno de Colab compartido públicamente y con actividad reciente alineada a la entrega (657 KB de procesamiento y salidas ejecutadas), evidenciando limpieza real de registros sucios y extracción de métricas operativas. Para alcanzar la excelencia técnica, conviene formalizar un nombre descriptivo al archivo (actualmente \"Untitled0.ipynb\") y robustecer la sección de modelado predictivo/prescriptivo con conclusiones gerenciales integradas."
+      },
+      ache360: {
+        proyecto: "ACHE 360° AsistPro – Optimización inteligente de la gestión del talento artístico y la asignación de becas mediante IA generativa",
+        integrantes: ["DEYANIRA DEL CARMEN DELGADO MANCO", "ROMARIO ORTIZ VILORIA"],
+        crit1: 100,
+        crit2: 90,
+        crit3: 100,
+        puntosFinales: 95.5,
+        bonoGrupal: 0.5,
+        notaBaseE1: 5.0,
+        comDoc: "Muy buen planteamiento alrededor de un caso real de la Fundación ACHE, conectando bien los reprocesos en expedientes y pólizas con el presupuesto anual de becas y el ROI esperado. La matriz de KPIs y KRIs está bien aterrizada a decisiones directivas, aunque habría sumado bastante partir de tiempos medidos en operación real y no solo de supuestos estimados.",
+        comArt: "Excelente prototipo web público y funcional que centraliza expedientes dispersos, pólizas, asistencias y simulación financiera de cupos en una sola interfaz clara. El control de privacidad mediante datos ficticios y la decisión de mantener el criterio humano en las revocatorias son un gran acierto; solo resta validar los parámetros del simulador con cifras contables reales."
+      },
+      tramitesTributarios: {
+        proyecto: "Gestión y atención de trámites tributarios y administrativos",
+        integrantes: ["YURIS PATRICIA STANP GARCIA", "JUAN CARLOS ROCHA BOLIVAR"],
+        crit1: 80,
+        crit2: 85,
+        crit3: 80,
+        puntosFinales: 82.25,
+        bonoGrupal: 0.5,
+        notaBaseE1: 4.6125,
+        comDoc: "El diagnóstico identifica un problema operativo muy claro en atención al ciudadano y reprocesos documentales, pero la sección financiera quedó incompleta: se estimaron las horas perdidas, pero faltó desarrollar el cálculo del presupuesto de inversión en IA y el retorno esperado. Además, no se mencionan protocolos de anonimización ni manejo de datos personales de los contribuyentes.",
+        comArt: "El cuaderno de Colab está bien compartido y muestra procesamiento activo, e incluso complementaron la entrega con una interfaz web adicional. Sin embargo, para que funcione como una verdadera herramienta directiva, falta darle un nombre formal al archivo (\"Untitled7.ipynb\"), conectar mejor los hallazgos del código con los supuestos del informe y profundizar en las recomendaciones accionables."
+      },
+      digiturnosDian: {
+        proyecto: "Optimización digiturnos Dian",
+        integrantes: ["MARTINEZ DIAZ DIANA MARCELA", "ARTETA YANCE ADYS", "FABIAN ENRIQUE BENAVIDES SANCHEZ"],
+        crit1: 80,
+        crit2: 80,
+        crit3: 75,
+        puntosFinales: 78.75,
+        bonoGrupal: 0.5,
+        notaBaseE1: 4.4375,
+        comDoc: "El diagnóstico identifica un problema operativo muy claro en atención al ciudadano y reprocesos documentales, pero el documento presentado es exactamente idéntico al de otro equipo del curso (solo cambian nombres y enlaces). Además, la sección financiera quedó incompleta sin presupuesto de inversión ni ROI, y no se mencionan protocolos de privacidad para datos de contribuyentes.",
+        comArt: "El cuaderno de Colab abre correctamente y muestra ejecución reciente, pero no se debe mantener el nombre genérico \"Untitled2.ipynb\". Hace falta personalizar los hallazgos sobre los datos propios de turnos y detallar recomendaciones concretas para la gerencia."
+      },
+      viviendaBI: {
+        proyecto: "Equipo Inteligencia de Negocios (Programa de Mejoramiento de Vivienda)",
+        integrantes: ["MOISES DE JESUS CAMARGO PEREZ", "ADRIANA YINETH SANES CHAVES", "WILMER JAVIER SALAS FLOREZ"],
+        crit1: 100,
+        crit2: 100,
+        crit3: 95,
+        puntosFinales: 98.75,
+        bonoGrupal: 1.0,
+        notaBaseE1: 5.0,
+        comDoc: "Trabajo sobresaliente de principio a fin: parte de una base real de 1.585 viviendas, diferencia con rigor datos reales, fuentes oficiales y supuestos, y cuantifica con precisión tanto el costo del retraso ($462M/año) como el retorno de la inversión (209% en el primer año). La matriz de intervención y el plan piloto a 8 semanas son directamente accionables para cualquier junta directiva.",
+        comArt: "Excelente cuaderno de Colab debidamente titulado (\"INFORME ANALISIS PROGRAMA DE VIVIENDAS\") y con una carga analítica robusta (más de 2 MB de salidas y visualizaciones). Logra depurar errores críticos de origen, entrenar un modelo Random Forest con AUC de 0,85, detectar anomalías con Isolation Forest y traducir la explicabilidad en decisiones reales de asignación de contratistas. Gran despliegue público en GitHub Pages (Tablero_Mejoramiento_Vivienda) que complementa su cuaderno analítico con una interfaz ejecutiva interactiva. Permite visualizar de inmediato los indicadores clave, las obras vencidas o en riesgo, la matriz de asignación contratista-barrio y las alertas de cobro de actas, facilitando decisiones directivas sin depender de hojas de cálculo manuales."
+      },
+      plataformaE: {
+        proyecto: "Análisis Educación Media - Feria Plataforma E",
+        integrantes: ["STEPHANIE GISELLE BULA MOLINA", "JIMMY DE JESUS VELILLA CHIMA", "SAMUEL ALBERTO CALDERON ARENAS"],
+        crit1: 90,
+        crit2: 85,
+        crit3: 90,
+        puntosFinales: 87.75,
+        bonoGrupal: 0.5,
+        notaBaseE1: 4.8875,
+        comDoc: "Muy buen planteamiento aterrizado al proceso real de control de calidad de piezas gráficas y audiovisuales de la institución. Destaca la honestidad metodológica al distinguir tiempo imputado frente a ahorro real de caja, plantear tres escenarios financieros y proponer un piloto controlado antes de escalar. Como mejora, conviene medir tiempos reales antes y después y precisar el manejo de privacidad sobre archivos internos.",
+        comArt: "El enlace de GitHub Pages abre correctamente y entrega un prototipo funcional enfocado en la prevalidación de contenidos antes de su publicación. Permite estructurar alertas por severidad y apoyar la verificación de fechas, descuentos y coherencia institucional sin perder el control humano final; para fortalecerlo a nivel directivo, sería ideal conectarlo con métricas históricas reales de errores detectados."
+      },
+      energiaEficiente: {
+        proyecto: "Optimización Energía Eficiente",
+        integrantes: ["PAULA CAMILA ACOSTA CURE", "RICARDO JAVIER HERNANDEZ TANGARIFE", "VALERY ANDREA RODRÍGUEZ JIMÉNEZ"],
+        crit1: 90,
+        crit2: 45,
+        crit3: 65,
+        puntosFinales: 63.5,
+        bonoGrupal: 0.5,
+        notaBaseE1: 3.675,
+        comDoc: "Buen enfoque sobre el seguimiento operativo a la entrega de neveras eficientes y cálculo de tiempos administrativos ($10,4M/año en reprocesos vs. $5,2M de ahorro). Sin embargo, faltó detallar los costos de implementación de la herramienta para calcular el ROI real, así como definir protocolos de anonimización de datos de los beneficiarios y conclusiones ejecutivas más robustas.",
+        comArt: "El enlace entregado corresponde a una ruta local del computador (file:///Users/...), por lo que no cumple con el requisito obligatorio de ser un enlace web público desplegado en GitHub Pages o servidor accesible, si me envían el link adjunto puedo actualizarles la nota a una mayor dependiendo del desempeño del artefacto. Aunque describen bien su aporte para cruzar entregas y novedades por barrio, no es posible auditar ni validar la funcionalidad real del tablero entregado."
+      },
+      preAuditoria: {
+        proyecto: "Asistente Inteligente de Pre-Auditoría Documental",
+        integrantes: ["RODRIGUEZ BERTEL JOSSELIN EMILIA", "DONADO PORRAS JOSEFA", "MIGUEL ANTONIO MEDRANO PEREA"],
+        crit1: 100,
+        crit2: 95,
+        crit3: 95,
+        puntosFinales: 96.5,
+        bonoGrupal: 0.5,
+        notaBaseE1: 5.0,
+        comDoc: "Trabajo impecable y riguroso sobre la revisión de cuentas de cobro en la Alcaldía de Soledad: respaldan cada hallazgo con pruebas estadísticas (chi-cuadrado, Mann-Whitney, carta de control p) y cuantifican con precisión el impacto salarial y operativo ($10,7M/año). Como única mejora menor, convendría explicitar la tabla del presupuesto de inversión tecnológica frente al ahorro logrado.",
+        comArt: "Gran despliegue público en GitHub Pages con una solución que ataca el problema en la raíz mediante reglas de validación documental (PILA, SECOP II, RP/CDP) antes de que las cuentas pasen a firmas. Destaca el uso de datos simulados calibrados para proteger la privacidad y un cierre con recomendaciones accionables muy claras para la administración municipal."
+      },
+      flotaSoat: {
+        proyecto: "Control Operacional de Flota - SOAT 2026",
+        integrantes: ["SANTANA AGUAS KELLY YANEL", "DIAZ VELASQUEZ NANCY PATRICIA"],
+        crit1: 100,
+        crit2: 95,
+        crit3: 100,
+        puntosFinales: 97.75,
+        bonoGrupal: -0.3,
+        notaBaseE1: 4.5875,
+        comDoc: "Excelente trabajo sobre una problemática real y crítica en la Gobernación, logrando corregir errores del reporte tradicional (cumplimiento real del 54% frente al 33% reportado) y cuantificar con rigor el riesgo legal, patrimonial y financiero ($114,2M/año frente a $20,5M de inversión, con ROI del 457%). Todo está respaldado con normatividad vigente y simulaciones Monte Carlo muy bien aterrizadas.",
+        comArt: "Gran despliegue público en GitHub Pages con una interfaz muy completa que integra cartas de control, simulador de escenarios ROI, proyección de flujo de caja ($35,5M para renovaciones) y priorización por vehículo. Destaca especialmente el cuidado por la gobernanza y la privacidad al ocultar números de motor y chasis, manteniendo una matriz RACI clara para que las decisiones sigan en manos del equipo."
+      },
+      roymar: {
+        proyecto: "Proyecto Individual - VALDEZ CASSIANI ROYMAR",
+        integrantes: ["VALDEZ CASSIANI ROYMAR"],
+        crit1: 40,
+        crit2: 85,
+        crit3: 30,
+        puntosFinales: 57.75,
+        bonoGrupal: 0,
+        notaBaseE1: 2.8875,
+        comDoc: "El documento entregado corresponde a una plantilla sin diligenciar, conservando todos los campos entre corchetes ([FECHA], [0.000], [$ 0,00], [punto de inicio del flujo]) y sin aterrizar ningún proceso real de empresa ni cuantificación financiera. Al no presentar diagnóstico propio ni análisis de variables, no cumple con el objetivo estratégico del reto.",
+        comArt: "Aunque el enlace de GitHub Pages abre correctamente y muestra un tablero generado con IA (de temática retail genérica), carece por completo de conexión con el informe diagnóstico, ya que este último fue entregado en blanco. De igual manera el desarrollo del artefacto es adecuado y presenta las consideraciones de la rúbrica."
+      }
+    };
+
+    const estudiantes = [
+      {
+        cedula: "72272952",
+        nombre: "VALDEZ CASSIANI ROYMAR",
+        e1Key: "roymar",
+        bonoIndE1: 0,
+        notaE2: 5.0,
+        bonoIndE2: 0,
+        retroE2: "Trabajo impecable de principio a fin; estructuraron con gran rigor el problema, la validación del modelo y las recomendaciones estratégicas, demostrando un dominio claro de la analítica predictiva aplicada a la toma de decisiones."
+      },
+      {
+        cedula: "1140829315",
+        nombre: "ROMARIO ORTIZ VILORIA",
+        e1Key: "ache360",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Muy positivo el haberse arriesgado con una técnica nueva de Machine Learning y lograr un cierre contundente con una frase vendedora de alto impacto; no obstante, hubo demasiada explicación gerencial introductoria y altibajos en el ritmo del pitch que restaron espacio al análisis técnico."
+      },
+      {
+        cedula: "1082845694",
+        nombre: "MIGUEL ANTONIO MEDRANO PEREA",
+        e1Key: "preAuditoria",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Excelente manejo del tiempo y muy buena selección de la técnica de Machine Learning para abordar el caso; sin embargo, al presentar al inicio del bloque, hizo falta traducir un poco más los resultados técnicos del modelo hacia el impacto y las decisiones concretas de negocio."
+      },
+      {
+        cedula: "1047339204",
+        nombre: "DEYANIRA DEL CARMEN DELGADO MANCO",
+        e1Key: "ache360",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0.1,
+        retroE2: "Muy positivo el haberse arriesgado con una técnica nueva de Machine Learning y lograr un cierre contundente con una frase vendedora de alto impacto; no obstante, hubo demasiada explicación gerencial introductoria y altibajos en el ritmo del pitch que restaron espacio al análisis técnico."
+      },
+      {
+        cedula: "1045745273",
+        nombre: "MARTINEZ DIAZ DIANA MARCELA",
+        e1Key: "digiturnosDian",
+        bonoIndE1: 0,
+        notaE2: 4.2,
+        bonoIndE2: 0,
+        retroE2: "Aunque presentaron una propuesta, hizo falta delimitar adecuadamente la población de estudio, analizar el trámite dominante y profundizar en el relacionamiento entre variables, limitándose a leer las cifras sin darles un verdadero significado e interpretación gerencial."
+      },
+      {
+        cedula: "1140819853",
+        nombre: "ARTETA YANCE ADYS",
+        e1Key: "digiturnosDian",
+        bonoIndE1: 0,
+        notaE2: 4.2,
+        bonoIndE2: 0,
+        retroE2: "Aunque presentaron una propuesta, hizo falta delimitar adecuadamente la población de estudio, analizar el trámite dominante y profundizar en el relacionamiento entre variables, limitándose a leer las cifras sin darles un verdadero significado e interpretación gerencial."
+      },
+      {
+        cedula: "1140879060",
+        nombre: "RODRIGUEZ BERTEL JOSSELIN EMILIA",
+        e1Key: "preAuditoria",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Excelente manejo del tiempo y muy buena selección de la técnica de Machine Learning para abordar el caso; sin embargo, al presentar al inicio del bloque, hizo falta traducir un poco más los resultados técnicos del modelo hacia el impacto y las decisiones concretas de negocio."
+      },
+      {
+        cedula: "22479413",
+        nombre: "OLIVERO TOVAR BELKIS",
+        e1Key: "fopep",
+        bonoIndE1: 0,
+        notaE2: 5.0,
+        bonoIndE2: 0.1,
+        retroE2: "Trabajo impecable de principio a fin; estructuraron con gran rigor el problema, la validación del modelo y las recomendaciones estratégicas, demostrando un dominio claro de la analítica predictiva aplicada a la toma de decisiones."
+      },
+      {
+        cedula: "73230553",
+        nombre: "WILMER JAVIER SALAS FLOREZ",
+        e1Key: "viviendaBI",
+        bonoIndE1: 0,
+        notaE2: 4.9,
+        bonoIndE2: 0,
+        retroE2: "Excelente iniciativa al atreverse a explorar y aplicar una técnica de Machine Learning distinta a las convencionales (lo cual les suma mérito adicional); presentaron hallazgos muy valiosos y solo queda por afinar ligeramente el manejo del tiempo en la exposición."
+      },
+      {
+        cedula: "32877335",
+        nombre: "DONADO PORRAS JOSEFA",
+        e1Key: "preAuditoria",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Excelente manejo del tiempo y muy buena selección de la técnica de Machine Learning para abordar el caso; sin embargo, al presentar al inicio del bloque, hizo falta traducir un poco más los resultados técnicos del modelo hacia el impacto y las decisiones concretas de negocio."
+      },
+      {
+        cedula: "8500487",
+        nombre: "OROZCO ZARATE TEOBALDO",
+        e1Key: "fopep",
+        bonoIndE1: 0.1,
+        notaE2: 5.0,
+        bonoIndE2: 0,
+        retroE2: "Trabajo impecable de principio a fin; estructuraron con gran rigor el problema, la validación del modelo y las recomendaciones estratégicas, demostrando un dominio claro de la analítica predictiva aplicada a la toma de decisiones."
+      },
+      {
+        cedula: "1004381715",
+        nombre: "RICARDO JAVIER HERNANDEZ TANGARIFE",
+        e1Key: "energiaEficiente",
+        bonoIndE1: 0.1,
+        notaE2: 4.8,
+        bonoIndE2: 0,
+        retroE2: "Muy buen desarrollo analítico, excelente interpretación de los resultados y claridad en la propuesta de valor del modelo; como único aspecto por mejorar, es importante optimizar la gestión del tiempo durante la sustentación."
+      },
+      {
+        cedula: "1042433039",
+        nombre: "JIMMY DE JESUS VELILLA CHIMA",
+        e1Key: "plataformaE",
+        bonoIndE1: 0.1,
+        notaE2: 5.0,
+        bonoIndE2: 0,
+        retroE2: "Excelente presentación y dominio integral del ejercicio; lograron conectar de manera sobresaliente la pregunta de negocio, la técnica de Machine Learning aplicada y la interpretación gerencial de los hallazgos dentro del tiempo estipulado."
+      },
+      {
+        cedula: "1036396041",
+        nombre: "TRUJILLO MARTINEZ WILLINGTON SANTIAGO",
+        e1Key: "fopep",
+        bonoIndE1: 0,
+        notaE2: null,
+        bonoIndE2: 0,
+        retroE2: null
+      },
+      {
+        cedula: "1044431730",
+        nombre: "VALERY ANDREA RODRÍGUEZ JIMÉNEZ",
+        e1Key: "energiaEficiente",
+        bonoIndE1: 0,
+        notaE2: 4.8,
+        bonoIndE2: 0.1,
+        retroE2: "Muy buen desarrollo analítico, excelente interpretación de los resultados y claridad en la propuesta de valor del modelo; como único aspecto por mejorar, es importante optimizar la gestión del tiempo durante la sustentación."
+      },
+      {
+        cedula: "1126239705",
+        nombre: "PAULA CAMILA ACOSTA CURE",
+        e1Key: "energiaEficiente",
+        bonoIndE1: 0,
+        notaE2: 4.8,
+        bonoIndE2: 0,
+        retroE2: "Muy buen desarrollo analítico, excelente interpretación de los resultados y claridad en la propuesta de valor del modelo; como único aspecto por mejorar, es importante optimizar la gestión del tiempo durante la sustentación."
+      },
+      {
+        cedula: "1101446259",
+        nombre: "YURIS PATRICIA STANP GARCIA",
+        e1Key: "tramitesTributarios",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Muy buen trabajo al abrir las sustentaciones; hicieron una excelente elección de la técnica de Machine Learning y plantearon una pregunta de negocio sumamente clara y pertinente, quedando únicamente como oportunidad de mejora ajustar el manejo del tiempo para mayor fluidez ejecutiva."
+      },
+      {
+        cedula: "72098315",
+        nombre: "JUAN CARLOS ROCHA BOLIVAR",
+        e1Key: "tramitesTributarios",
+        bonoIndE1: 0,
+        notaE2: 4.7,
+        bonoIndE2: 0,
+        retroE2: "Muy buen trabajo al abrir las sustentaciones; hicieron una excelente elección de la técnica de Machine Learning y plantearon una pregunta de negocio sumamente clara y pertinente, quedando únicamente como oportunidad de mejora ajustar el manejo del tiempo para mayor fluidez ejecutiva."
+      },
+      {
+        cedula: "1004277793",
+        nombre: "MOISES DE JESUS CAMARGO PEREZ",
+        e1Key: "viviendaBI",
+        bonoIndE1: 0.1,
+        notaE2: 4.9,
+        bonoIndE2: 0,
+        retroE2: "Excelente iniciativa al atreverse a explorar y aplicar una técnica de Machine Learning distinta a las convencionales (lo cual les suma mérito adicional); presentaron hallazgos muy valiosos y solo queda por afinar ligeramente el manejo del tiempo en la exposición."
+      },
+      {
+        cedula: "1045677056",
+        nombre: "FABIAN ENRIQUE BENAVIDES SANCHEZ",
+        e1Key: "digiturnosDian",
+        bonoIndE1: 0,
+        notaE2: 4.2,
+        bonoIndE2: 0,
+        retroE2: "Aunque presentaron una propuesta, hizo falta delimitar adecuadamente la población de estudio, analizar el trámite dominante y profundizar en el relacionamiento entre variables, limitándose a leer las cifras sin darles un verdadero significado e interpretación gerencial."
+      },
+      {
+        cedula: "1140859688",
+        nombre: "STEPHANIE GISELLE BULA MOLINA",
+        e1Key: "plataformaE",
+        bonoIndE1: 0,
+        notaE2: 5.0,
+        bonoIndE2: 0,
+        retroE2: "Excelente presentación y dominio integral del ejercicio; lograron conectar de manera sobresaliente la pregunta de negocio, la técnica de Machine Learning aplicada y la interpretación gerencial de los hallazgos dentro del tiempo estipulado."
+      },
+      {
+        cedula: "1143117625",
+        nombre: "SHEYLA DAYANA ELLES PEREZ",
+        e1Key: null,
+        bonoIndE1: 0,
+        notaE2: null,
+        bonoIndE2: 0,
+        retroE2: null
+      },
+      {
+        cedula: "1140904587",
+        nombre: "SAMUEL ALBERTO CALDERON ARENAS",
+        e1Key: "plataformaE",
+        bonoIndE1: 0.1,
+        notaE2: 5.0,
+        bonoIndE2: 0.1,
+        retroE2: "Excelente presentación y dominio integral del ejercicio; lograron conectar de manera sobresaliente la pregunta de negocio, la técnica de Machine Learning aplicada y la interpretación gerencial de los hallazgos dentro del tiempo estipulado."
+      },
+      {
+        cedula: "1140835655",
+        nombre: "TEJEDOR FUENTES ERICA PAOLA",
+        e1Key: null,
+        bonoIndE1: 0,
+        notaE2: null,
+        bonoIndE2: 0,
+        retroE2: null
+      },
+      {
+        cedula: "22655514",
+        nombre: "DIAZ VELASQUEZ NANCY PATRICIA",
+        e1Key: "flotaSoat",
+        bonoIndE1: 0,
+        notaE2: 4.0,
+        bonoIndE2: 0,
+        retroE2: "Cumplieron con la ejecución básica del ejercicio, pero abordaron un proceso demasiado simple que no permitió explotar el verdadero potencial predictivo ni la profundidad analítica que demandaba el reto de Machine Learning."
+      },
+      {
+        cedula: "1043661400",
+        nombre: "ADRIANA YINETH SANES CHAVES",
+        e1Key: "viviendaBI",
+        bonoIndE1: 0,
+        notaE2: 4.9,
+        bonoIndE2: 0,
+        retroE2: "Excelente iniciativa al atreverse a explorar y aplicar una técnica de Machine Learning distinta a las convencionales (lo cual les suma mérito adicional); presentaron hallazgos muy valiosos y solo queda por afinar ligeramente el manejo del tiempo en la exposición."
+      },
+      {
+        cedula: "1044908106",
+        nombre: "JOSIMAR ENRIQUE MACHACON CANTILLO",
+        e1Key: "asesoriasTP",
+        bonoIndE1: 0,
+        notaE2: 4.5,
+        bonoIndE2: 0,
+        retroE2: "Lograron exponer con claridad los resultados y métricas que arrojó el modelo de Machine Learning, aunque hizo falta profundizar en el porqué de su utilidad práctica y cómo esos hallazgos se traducen en decisiones estratégicas para la organización."
+      },
+      {
+        cedula: "18958671",
+        nombre: "JUAN GILBERTO MACHACON VILLARREAL",
+        e1Key: "asesoriasTP",
+        bonoIndE1: 0,
+        notaE2: 4.5,
+        bonoIndE2: 0,
+        retroE2: "Lograron exponer con claridad los resultados y métricas que arrojó el modelo de Machine Learning, aunque hizo falta profundizar en el porqué de su utilidad práctica y cómo esos hallazgos se traducen en decisiones estratégicas para la organización."
+      },
+      {
+        cedula: "1140897809",
+        nombre: "PATERNOSTRO CORREA ANDRES ALEXANDER",
+        e1Key: null,
+        bonoIndE1: 0,
+        notaE2: null,
+        bonoIndE2: 0,
+        retroE2: null
+      },
+      {
+        cedula: "22590580",
+        nombre: "SANTANA AGUAS KELLY YANEL",
+        e1Key: "flotaSoat",
+        bonoIndE1: 0,
+        notaE2: 4.0,
+        bonoIndE2: 0,
+        retroE2: "Cumplieron con la ejecución básica del ejercicio, pero abordaron un proceso demasiado simple que no permitió explotar el verdadero potencial predictivo ni la profundidad analítica que demandaba el reto de Machine Learning."
+      }
+    ];
+
+    function formatNota(num) {
+      return Number(num.toFixed(4)).toString();
+    }
+
+    function formatSigned(num) {
+      if (num > 0) return `+${num}`;
+      if (num < 0) return `${num}`;
+      return "0";
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const rawCedula = document.getElementById("cedulaInput").value.replace(/\D/g, "").trim();
+      const errorBox = document.getElementById("errorMessage");
+      const resultBox = document.getElementById("resultContainer");
+
+      const est = estudiantes.find(item => item.cedula === rawCedula);
+
+      if (!est) {
+        errorBox.classList.remove("hidden");
+        resultBox.classList.add("hidden");
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+
+      const hasE1 = est.e1Key !== null && proyectosE1[est.e1Key];
+      const hasE2 = est.notaE2 !== null;
+      const p1 = hasE1 ? proyectosE1[est.e1Key] : null;
+
+      // Cálculo E1 (si no entregó, equivale a 0 para el promedio del módulo)
+      let e1Bruta = 0;
+      let e1Final = 0;
+      if (hasE1) {
+        e1Bruta = Number((p1.notaBaseE1 + est.bonoIndE1).toFixed(4));
+        e1Final = Math.min(5.0, e1Bruta);
+      }
+
+      // Cálculo E2 (si no entregó, equivale a 0 para el promedio del módulo)
+      let e2Bruta = 0;
+      let e2Final = 0;
+      if (hasE2) {
+        e2Bruta = Number((est.notaE2 + est.bonoIndE2).toFixed(4));
+        e2Final = Math.min(5.0, e2Bruta);
+      }
+
+      // Promedio final del módulo usando las notas topadas en 5.0
+      const notaFinalModulo = Number(((e1Final + e2Final) / 2).toFixed(4));
+
+      // Aviso si alguna nota excedió 5.0 antes del tope
+      const capNotice = document.getElementById("capNotice");
+      if ((hasE1 && e1Bruta > 5.0) || (hasE2 && e2Bruta > 5.0)) {
+        capNotice.classList.remove("hidden");
+      } else {
+        capNotice.classList.add("hidden");
+      }
+
+      // Datos generales del estudiante
+      document.getElementById("resCedula").textContent = `C.C. ${est.cedula}`;
+      document.getElementById("resNombre").textContent = est.nombre;
+
+      if (hasE1) {
+        document.getElementById("resProyecto").textContent = p1.proyecto;
+        if (p1.integrantes.length > 1) {
+          document.getElementById("resGrupo").textContent = p1.integrantes.join(" • ");
+        } else {
+          document.getElementById("resGrupo").textContent = "Entrega individual";
+        }
+      } else {
+        document.getElementById("resProyecto").textContent = "Sin proyecto registrado en entregable 1";
+        document.getElementById("resGrupo").textContent = "No aplica";
+      }
+
+      // Tarjetas superiores de calificaciones
+      document.getElementById("resNotaE1").textContent = hasE1 ? formatNota(e1Final) : "0.0";
+      document.getElementById("resNotaE2").textContent = hasE2 ? formatNota(e2Final) : "0.0";
+      document.getElementById("resNotaFinalModulo").textContent = formatNota(notaFinalModulo);
+
+      // Renderizar Entregable 1
+      const badgeE1 = document.getElementById("badgeNotaE1");
+      const e1MissingBox = document.getElementById("e1MissingBox");
+      const e1ContentBox = document.getElementById("e1ContentBox");
+
+      if (hasE1) {
+        badgeE1.textContent = `${formatNota(e1Final)} / 5.0`;
+        badgeE1.className = "inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        e1MissingBox.classList.add("hidden");
+        e1ContentBox.classList.remove("hidden");
+
+        document.getElementById("e1Crit1").textContent = `${p1.crit1} / 100`;
+        document.getElementById("e1Crit2").textContent = `${p1.crit2} / 100`;
+        document.getElementById("e1Crit3").textContent = `${p1.crit3} / 100`;
+        document.getElementById("e1Puntos").textContent = `${p1.puntosFinales} pts`;
+        document.getElementById("e1BonoGrupal").textContent = formatSigned(p1.bonoGrupal);
+        document.getElementById("e1BonoInd").textContent = est.bonoIndE1 > 0 ? `+${est.bonoIndE1} (Individual)` : "0";
+        document.getElementById("e1ComDoc").textContent = p1.comDoc;
+        document.getElementById("e1ComArt").textContent = p1.comArt;
+      } else {
+        badgeE1.textContent = "Sin entrega (0.0)";
+        badgeE1.className = "inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200";
+        e1MissingBox.classList.remove("hidden");
+        e1ContentBox.classList.add("hidden");
+      }
+
+      // Renderizar Entregable 2
+      const badgeE2 = document.getElementById("badgeNotaE2");
+      const e2MissingBox = document.getElementById("e2MissingBox");
+      const e2ContentBox = document.getElementById("e2ContentBox");
+
+      if (hasE2) {
+        badgeE2.textContent = `${formatNota(e2Final)} / 5.0`;
+        badgeE2.className = "inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        e2MissingBox.classList.add("hidden");
+        e2ContentBox.classList.remove("hidden");
+
+        document.getElementById("e2NotaBase").textContent = formatNota(est.notaE2);
+        document.getElementById("e2BonoInd").textContent = est.bonoIndE2 > 0 ? `+${est.bonoIndE2} (Individual)` : "0";
+        document.getElementById("e2NotaDef").textContent = formatNota(e2Final);
+        document.getElementById("e2Retro").textContent = est.retroE2;
+      } else {
+        badgeE2.textContent = "Sin entrega (0.0)";
+        badgeE2.className = "inline-flex items-center px-3 py-1 rounded-lg text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200";
+        e2MissingBox.classList.remove("hidden");
+        e2ContentBox.classList.add("hidden");
+      }
+
+      // Mostrar sección con reinicio de animación
+      resultBox.classList.remove("hidden");
+      resultBox.classList.remove("animate-fade-in");
+      void resultBox.offsetWidth;
+      resultBox.classList.add("animate-fade-in");
+    });
+  </script>
+</body>
+</html>
