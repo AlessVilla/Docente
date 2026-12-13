@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de calificaciones - Data y Toma de Decisiones</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --primary-navy: #1e3a8a;
+            --primary-navy-hover: #0f172a;
+            --accent-teal: #0d9488;
+            --accent-teal-bg: #f0fdfa;
+            --accent-teal-border: #99f6e4;
+            --accent-red: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .header-box {
+            background-color: var(--card-bg);
+            padding: 28px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin: 0;
+        }
+
+        .activity-info {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary-navy);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 18px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+        }
+
+        .search-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+            margin-bottom: 24px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            color: var(--text-main);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-navy);
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: var(--primary-navy);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-navy-hover);
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+            display: none;
+        }
+
+        .result-card.active {
+            display: block;
+        }
+
+        .student-header {
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .student-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: var(--text-main);
+        }
+
+        .student-id {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .grade-item {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .grade-item.final {
+            background-color: var(--accent-teal-bg);
+            border-color: var(--accent-teal-border);
+        }
+
+        .grade-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .grade-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .grade-item.final .grade-val {
+            color: var(--accent-teal);
+        }
+
+        .bonus-detail {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .feedback-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin: 0 0 10px 0;
+        }
+
+        .feedback-text {
+            margin: 0;
+            font-size: 0.96rem;
+            color: var(--text-main);
+            text-align: justify;
+            background-color: #f8fafc;
+            padding: 18px 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .error-msg {
+            color: var(--accent-red);
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: center;
+            display: none;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .grades-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+
+    <div class="header-box">
+        <h1>Consulta de calificaciones y retroalimentación</h1>
+        <p class="subtitle">Módulo: Data y Toma de Decisiones</p>
+        
+        <div class="activity-info">
+            <strong>Evaluación final:</strong> Sustentación del Plan de Acción Decisional Basado en Datos + bonificación por participación en la actividad de Pictionary analítico.
+        </div>
+    </div>
+
+    <div class="search-card">
+        <div class="search-group">
+            <input type="text" id="documentInput" placeholder="Ingrese su número de cédula sin puntos ni espacios..." autocomplete="off">
+            <button onclick="consultarNota()">Consultar</button>
+        </div>
+        <div id="errorMsg" class="error-msg">Número de identificación no encontrado en este módulo. Verifique e intente nuevamente.</div>
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <div class="student-header">
+            <h2 class="student-name" id="studentName">Nombre completo</h2>
+            <span class="student-id" id="studentId">C.C. 0000000000</span>
+        </div>
+
+        <div class="grades-grid">
+            <div class="grade-item">
+                <div class="grade-label">Nota sustentación</div>
+                <div class="grade-val" id="gradeBase">0.0</div>
+            </div>
+            <div class="grade-item">
+                <div class="grade-label">Bono Pictionary</div>
+                <div class="grade-val" id="gradeBonus">+0.0</div>
+                <div class="bonus-detail" id="bonusReason"></div>
+            </div>
+            <div class="grade-item final">
+                <div class="grade-label">Nota definitiva</div>
+                <div class="grade-val" id="gradeFinal">0.0</div>
+            </div>
+        </div>
+
+        <h3 class="feedback-title">Retroalimentación del jurado y evaluación del desempeño</h3>
+        <p class="feedback-text" id="feedbackText"></p>
+    </div>
+
+</div>
+
+<script>
+    const database = {
+        "9178761": {
+            nombre: "STIP HERNANDO PEREZ FERNANDEZ",
+            base: 4.1,
+            bono: 0.1,
+            motivoBono: "Adivinó a Luis",
+            final: 4.2,
+            retroalimentacion: "Tu presentación tuvo el mérito de abrir la jornada sin contar con referencias previas ni retroalimentación de otros compañeros, destacando por un análisis realista ajustado al tiempo disponible, una buena lectura evolutiva de los datos y una actitud honesta y directa al responder sin evasivas. Sin embargo, al ser el primero en exponer, el hilo conductor entre la técnica analítica y el propósito estratégico quedó incompleto, faltó una visión más sistémica del negocio y hubo imprecisiones de vocabulario técnico al explicar conceptos como el drenaje y la venta interna, dejando pendiente una propuesta de mejora concreta y lista para ejecutar ante las preguntas del jurado."
+        },
+        "1045688432": {
+            nombre: "BREINER JAVIER MORALES ANGARITA",
+            base: 4.7,
+            bono: 0.1,
+            motivoBono: "Le adivinó Miguel",
+            final: 4.8,
+            retroalimentacion: "Demostraste un desempeño sobresaliente desde los primeros turnos de exposición, logrando una delimitación muy clara del problema y del contexto de negocio en Bogotá, respaldada por una técnica analítica específica y una excelente articulación del tablero. Tu mayor fortaleza radicó en interpretar el significado financiero de los hallazgos en lugar de limitarte a leer cifras, ofreciendo pistas sólidas de decisión sobre el margen y respondiendo con seguridad, estimaciones acertadas y aportes complementarios ante el jurado; para alcanzar la excelencia total solo resta enfocar aún más la recomendación final en el problema raíz, incorporar etiquetas de datos que contextualicen mejor los visuales y anticipar las preguntas críticas de rentabilidad."
+        },
+        "1140862382": {
+            nombre: "OLGA LUCIA BARROS CLARO",
+            base: 4.4,
+            bono: 0.1,
+            motivoBono: "Le adivinó Bryan",
+            final: 4.5,
+            retroalimentacion: "Lograste la contextualización y delimitación más completa del negocio y de la base de datos —precisando filtros, registros, empresa y pregunta de negocio—, además de aplicar técnicas analíticas avanzadas y estructurar una propuesta comercial coherente. No obstante, el exceso de densidad técnica y el énfasis en un caso extremo hicieron que se perdiera el impacto de atención ejecutiva en la audiencia, sumado a la necesidad de traducir con mayor claridad gerencial la interpretación del margen de error frente a las preguntas del comité."
+        },
+        "1140852914": {
+            nombre: "BRYAN CORREDOR MORALES",
+            base: 4.5,
+            bono: 0.3,
+            motivoBono: "Adivinó a Miguel, le adivinó Luis y adivinó a Olga",
+            final: 4.8,
+            retroalimentacion: "Presentaste una estructura lógica muy bien ordenada que partió de la delimitación del problema hacia una estrategia de mejora respaldada por cifras sólidas, destacando en la interpretación descriptiva y en el uso acertado de conceptos técnicos como tendencia y punto de inflexión. Como oportunidad de mejora, abarcar demasiadas técnicas en una misma exposición alargó innecesariamente las explicaciones y restó profundidad al diagnóstico causal, quedando pendiente explicar el origen de las devoluciones como pieza clave del problema de la empresa."
+        },
+        "1045729914": {
+            nombre: "LUIS GABRIEL JAVER ROMERO",
+            base: 4.6,
+            bono: 0.2,
+            motivoBono: "Le adivinó Stip y adivinó a Bryan",
+            final: 4.8,
+            retroalimentacion: "Conseguiste el mejor storytelling y nivel de conexión con la audiencia de toda la sesión, involucrando activamente al jurado mediante una invitación a explorar los datos y traduciendo los hallazgos a lenguaje directivo (puntos porcentuales y relaciones causa-efecto) sin caer en tecnicismos innecesarios. Aunque supiste capitalizar el aprendizaje de las exposiciones anteriores para estructurar tu narrativa, la intervención resultó algo extensa, invertiste el orden del gancho al dejar lo menos atractivo después del punto más alto y faltó hacer mayor énfasis en el sector industrial, que concentraba el impacto más relevante del caso."
+        },
+        "1140855125": {
+            nombre: "PADILLA POLANCO MIGUEL ANGEL",
+            base: 4.8,
+            bono: 0.2,
+            motivoBono: "Adivinó a Breiner y le adivinó Bryan",
+            final: 5.0,
+            retroalimentacion: "Cerraste la jornada con una ejecución integral muy sólida que supo capitalizar la retroalimentación previa del grupo para blindar la presentación, destacando por una contextualización inicial precisa, claridad en el objetivo de negocio, lectura causa-efecto, reconocimiento honesto de limitaciones y la capacidad de hacer zoom sobre el problema utilizando un modelo en Power BI, lo cual exige mayor rigor técnico que una salida rápida en HTML. Tu presentación fue tan completa y coherente que no dejó espacio para preguntas pendientes por parte del jurado, quedando únicamente como detalle menor de mejora el ajuste de la colorimetría entre las variables de costo y precio para optimizar la lectura visual."
+        }
+    };
+
+    function consultarNota() {
+        const doc = document.getElementById("documentInput").value.trim().replace(/\./g, "");
+        const errorMsg = document.getElementById("errorMsg");
+        const resultCard = document.getElementById("resultCard");
+
+        errorMsg.style.display = "none";
+        resultCard.classList.remove("active");
+
+        if (database[doc]) {
+            const data = database[doc];
+
+            document.getElementById("studentName").textContent = data.nombre;
+            document.getElementById("studentId").textContent = "C.C. " + doc;
+            document.getElementById("gradeBase").textContent = data.base.toFixed(1);
+            document.getElementById("gradeBonus").textContent = "+" + data.bono.toFixed(1);
+            document.getElementById("bonusReason").textContent = data.motivoBono;
+            document.getElementById("gradeFinal").textContent = data.final.toFixed(1);
+            document.getElementById("feedbackText").textContent = data.retroalimentacion;
+
+            resultCard.classList.add("active");
+        } else {
+            errorMsg.style.display = "block";
+        }
+    }
+
+    document.getElementById("documentInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            consultarNota();
+        }
+    });
+</script>
+
+</body>
+</html>
