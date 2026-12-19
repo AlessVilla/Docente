@@ -1115,6 +1115,31 @@
       font-size: 0.98rem;
     }
 
+    .signature-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .coord-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 8px rgba(11, 37, 69, 0.08);
+      flex-shrink: 0;
+      background: #F8FAFC;
+    }
+
+    @media (max-width: 640px) {
+      .coord-photo {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
     .whatsapp-link {
       display: inline-flex;
       align-items: center;
@@ -1609,7 +1634,7 @@
 
           <article class="testimonial-card cal">
             <p class="testimonial-quote">
-              “[Testimonio provisional] Elegí la MGCIO porque necesitaba profundizar en sistemas de gestión y mejora continua desde una mirada estratégica. Ha sido muy valioso compartir con profesionales de distintas disciplinas y llevar cada tema a la práctica en los procesos organizacionales.”
+              “Elegí la MGCIO porque necesitaba profundizar en la gestión para los procesos y mejora continua desde una mirada estratégica. Ha sido muy valioso compartir con profesionales de distintas disciplinas y llevar cada tema a la práctica en los procesos organizacionales.”
             </p>
             <div class="testimonial-meta">
               <strong>Alex Padilla</strong>
@@ -1870,13 +1895,20 @@
     </div>
   </section>
 
-  <!-- Pie institucional -->
+<!-- Pie institucional -->
   <footer>
     <div class="footer-inner">
-      <div class="signature">
-        <strong>Alessandro Villanueva Cantillo</strong>
-        Miembro honorario nacional de ANEIAP<br />
-        Coordinador académico de maestrías · Corporación Universitaria Americana – Barranquilla
+      <div class="signature-wrap">
+        <img
+          src="Foto_CUA.png"
+          alt="Alessandro Villanueva Cantillo"
+          class="coord-photo"
+        />
+        <div class="signature">
+          <strong>Alessandro Villanueva Cantillo</strong>
+          Miembro honorario nacional de ANEIAP<br />
+          Coordinador académico de maestrías · Corporación Universitaria Americana – Barranquilla
+        </div>
       </div>
 
       <a class="whatsapp-link" href="https://wa.me/573002252099" target="_blank" rel="noopener">
