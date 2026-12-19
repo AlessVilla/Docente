@@ -894,7 +894,7 @@
       margin-top: 4px;
     }
 
-    /* Testimonios: cuadrícula simétrica de 3 columnas x 2 filas con nombres y líneas alineadas */
+/* Testimonios: cuadrículas separadas por maestría para evitar huecos */
     .testimonials-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -902,14 +902,28 @@
       align-items: stretch;
     }
 
+    .testimonials-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 16px;
+    }
+
+    .testimonials-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
     .testimonial-card {
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       min-width: 0;
       height: 100%;
+    }
+
+    .testimonials-grid.cols-4 .testimonial-card {
+      padding: 16px;
     }
 
     .testimonial-card.ba {
@@ -923,28 +937,33 @@
     }
 
     .testimonial-quote {
-      font-size: 0.87rem;
-      line-height: 1.54;
+      font-size: 0.85rem;
+      line-height: 1.5;
       color: #334155;
       font-style: italic;
-      flex: 1;
+      flex: 1 1 auto;
+    }
+
+    .testimonials-grid.cols-4 .testimonial-quote {
+      font-size: 0.82rem;
+      line-height: 1.46;
     }
 
     .testimonial-meta {
       border-top: 1px solid rgba(11, 37, 69, 0.1);
-      padding-top: 12px;
-      font-size: 0.79rem;
-      line-height: 1.38;
+      padding-top: 10px;
+      margin-top: auto;
+      font-size: 0.78rem;
+      line-height: 1.35;
       display: flex;
       flex-direction: column;
       gap: 3px;
-      min-height: 112px;
     }
 
     .testimonial-meta strong {
       display: block;
       color: var(--navy);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.25;
     }
 
@@ -952,12 +971,46 @@
       display: block;
       color: #334155;
       font-weight: 500;
-      min-height: 2.75em;
     }
 
     .testimonial-program {
       display: block;
       color: var(--muted);
+    }
+
+    .aneiap-tag {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 4px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 37, 69, 0.16);
+      color: var(--navy);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1024px) {
+      .testimonials-grid,
+      .testimonials-grid.cols-3,
+      .testimonials-grid.cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .testimonials-grid,
+      .testimonials-grid.cols-3,
+      .testimonials-grid.cols-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .aneiap-tag {
+        white-space: normal;
+      }
     }
 
     .aneiap-tag {
@@ -1580,11 +1633,11 @@
         </div>
       </div>
 
-      <div class="subblock">
-        <h3 class="subblock-title">Voces de algunos miembros de nuestra primera cohorte</h3>
+    <div class="subblock">
+        <h3 class="subblock-title">Voces de algunos miembros de nuestras primeras cohortes</h3>
 
-        <div class="testimonials-grid">
-          <!-- Fila 1: Maestría en Business Analytics (3 tarjetas azules) -->
+        <!-- Fila 1: Maestría en Business Analytics (3 tarjetas) -->
+        <div class="testimonials-grid cols-3">
           <article class="testimonial-card ba">
             <p class="testimonial-quote">
               “Mi rama profesional está enfocada en el análisis de datos, un campo muy técnico, y elegí esta maestría porque buscaba sumar el componente estratégico y gerencial que necesitaba. Me gusta lo que estamos viendo y el nivel de los compañeros y profesores es excelente.”
@@ -1618,8 +1671,10 @@
               <span class="testimonial-program">Maestría en Business Analytics · Cohorte 2026-2</span>
             </div>
           </article>
+        </div>
 
-          <!-- Fila 2: Maestría en Gestión de la Calidad Integral en las Organizaciones (3 tarjetas verdes) -->
+        <!-- Fila 2: Maestría en Gestión de la Calidad Integral en las Organizaciones (4 tarjetas) -->
+        <div class="testimonials-grid cols-4">
           <article class="testimonial-card cal">
             <p class="testimonial-quote">
               “Estoy muy entusiasmada aprendiendo al máximo y adquiriendo nuevos conocimientos. La maestría ha sido una experiencia excelente; contamos con compañeros de distintos campos con quienes nos complementamos muy bien en cada clase.”
@@ -1627,19 +1682,19 @@
             <div class="testimonial-meta">
               <strong>Liz Rivero</strong>
               <span class="testimonial-role">Ingeniera industrial · Analista de operaciones</span>
-              <span class="testimonial-program">Maestría en Gestión de la Calidad Integral en las Organizaciones · Cohorte 2026-2</span>
-              <span class="aneiap-tag">Miembro profesional ANEIAP Uniatlántico </span>
+              <span class="testimonial-program">MGCIO · Cohorte 2026-2</span>
+              <span class="aneiap-tag">Miembro profesional ANEIAP Uniatlántico</span>
             </div>
           </article>
 
           <article class="testimonial-card cal">
             <p class="testimonial-quote">
-              “Elegí la MGCIO porque necesitaba profundizar en la gestión para los procesos y mejora continua desde una mirada estratégica. Ha sido muy valioso compartir con profesionales de distintas disciplinas y llevar cada tema a la práctica en los procesos organizacionales.”
+              “La experiencia en la maestría ha sido muy enriquecedora para afianzar conocimientos y aplicar herramientas de gestión de calidad y mejora continua a retos reales de la organización.”
             </p>
             <div class="testimonial-meta">
               <strong>Alex Padilla</strong>
               <span class="testimonial-role">Ingeniero industrial · Analista interno y administrativo</span>
-              <span class="testimonial-program">Maestría en Gestión de la Calidad Integral en las Organizaciones · Cohorte 2026-2</span>
+              <span class="testimonial-program">MGCIO · Cohorte 2026-2</span>
               <span class="aneiap-tag">Miembro profesional ANEIAP Uninorte</span>
             </div>
           </article>
@@ -1650,8 +1705,20 @@
             </p>
             <div class="testimonial-meta">
               <strong>Harold Galván</strong>
-              <span class="testimonial-role">Bacteriólogo · Directivo en el Banco Mundial de Sangre</span>
-              <span class="testimonial-program">Maestría en Gestión de la Calidad Integral en las Organizaciones · Cohorte 2026-2</span>
+              <span class="testimonial-role">Bacteriólogo · Directivo en el Banco Nacional de Sangre</span>
+              <span class="testimonial-program">MGCIO · Cohorte 2026-2</span>
+            </div>
+          </article>
+
+          <article class="testimonial-card cal">
+            <p class="testimonial-quote">
+              “La maestría de gestión de calidad ha sido excelente; se nota la pasión de los docentes, el grupo se ha vuelto como amigos y la universidad nos ha dado todo para avanzar.”
+            </p>
+            <div class="testimonial-meta">
+              <strong>Eduardo</strong>
+              <span class="testimonial-role">Ingeniero de sistemas · Coordinador logístico</span>
+              <span class="testimonial-program">MGCIO · Cohorte 2026-2</span>
+              <span class="aneiap-tag">Referido ANEIAP · Cap. Librequilla</span>
             </div>
           </article>
         </div>
@@ -1799,7 +1866,7 @@
           <details class="acc-item">
             <summary>¿Cuándo recibo respuesta y qué ocurre si no formalizo matrícula dentro de las fechas?</summary>
             <div class="acc-body">
-              Tras el cierre de la fase ordinaria (9 de enero de 2027), me contacto personalmente por interno con cada postulante para informarle el resultado. Si alguien seleccionado decide no continuar o no formaliza matrícula en la ventana establecida, ese cupo se libera para la convocatoria exprés (del 11 al 15 de enero de 2027).
+              Tras el cierre de la fase ordinaria (9 de enero de 2027) o antes, me contacto personalmente por interno con cada postulante para informarle el resultado. Si alguien seleccionado decide no continuar o no formaliza matrícula en la ventana establecida, ese cupo se libera para la convocatoria exprés (del 11 al 15 de enero de 2027).
             </div>
           </details>
 
@@ -1823,7 +1890,7 @@
               Los horarios habituales de cursado según la modalidad que elijas son:
               <ul>
                 <li><strong>Virtual:</strong> 3 días a la semana por 2 horas online cada día.</li>
-                <li><strong>Presencial (Sede Prado, Barranquilla):</strong> viernes de 5:30 p. m. a 9:00 p. m. y sábado de 7:30 a. m. a 4:00 p. m.</li>
+                <li><strong>Presencial (Sede Prado, Barranquilla):</strong> viernes de 5:30 p. m. a 9:00 p. m. y sábado de 7:30 a. m. a 4:00 p. m. cada 15 días</li>
               </ul>
             </div>
           </details>
